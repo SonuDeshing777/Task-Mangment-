@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Task Progress with Emojis</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    height: 100vh;
+    background: #f0f2f5;
+  }
+
+  /* Left task list */
+  .task-list {
+    width: 25%;
+    background: #ffffff;
+    padding: 30px 20px;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+    box-sizing: border-box;
+  }
+
+  .task-list h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .task-list ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .task-list li {
+    background: #f9f9f9;
+    margin: 12px 0;
+    padding: 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 1.2em;
+    transition: 0.3s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+
+  .task-list li:hover {
+    background: #e0f0ff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+
+  /* Right task detail */
+  .task-detail {
+    width: 75%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #e0f7fa, #ffffff);
+  }
+
+  .task-detail h2 {
+    font-size: 2em;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .circle-progress {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 20px 0;
+  }
+
+  .circle-progress svg {
+    transform: rotate(-90deg);
+  }
+
+  .progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: bold;
+    font-size: 2em;
+    color: #333;
+  }
+
+  .progress-report {
+    margin-top: 25px;
+    font-size: 1.3em;
+    font-weight: 600;
+    text-align: center;
+    color: #555;
+  }
+</style>
+</head>
+<body>
+
+<div class="task-list">
+  <h2>Tasks</h2>
+  <ul id="tasks">
+    <li>📖 Reading</li>
+    <li>😴 Sleeping</li>
+    <li>🚶 Walking</li>
+    <li>🎮 Playing</li>
+    <li>📚 Studying</li>
+    <li>💻 Coding</li>
+  </ul>
+</div>
+
+<div class="task-detail">
+  <h2 id="taskName">Select a Task</h2>
+  <div class="circle-progress">
+    <svg width="220" height="220">
+      <circle cx="110" cy="110" r="100" stroke="#ddd" stroke-width="15" fill="none"/>
+      <circle id="progressCircle" cx="110" cy="110" r="100" stroke="green" stroke-width="15" fill="none" stroke-dasharray="628" stroke-dashoffset="628"/>
+    </svg>
+    <div class="progress-text" id="progressText">0%</div>
+  </div>
+  <div class="progress-report" id="progressReport"></div>
+</div>
+
+<script>
+const tasksUl = document.getElementById('tasks');
+const progressCircle = document.getElementById('progressCircle');
+const progressText = document.getElementById('progressText');
+const taskNameEl = document.getElementById('taskName');
+const progressReport = document.getElementById('progressReport');
+
+let selectedTask = null;
+
+// Add some sample progress percentages
+const tasksProgress = {
+  '📖 Reading': 25,
+  '😴 Sleeping': 50,
+  '🚶 Walking': 75,
+  '🎮 Playing': 100,
+  '📚 Studying': 60,
+  '💻 Coding': 90
+};
+
+// Click task to show progress
+tasksUl.querySelectorAll('li').forEach(li => {
+  li.addEventListener('click', () => selectTask(li.textContent));
+});
+
+function selectTask(name) {
+  selectedTask = name;
+  taskNameEl.textContent = name;
+  updateProgress();
+}
+
+function updateProgress() {
+  const progress = tasksProgress[selectedTask] || 0;
+  const offset = 628 - (628 * progress) / 100; // 2πr = 628
+  progressCircle.style.strokeDashoffset = offset;
+  progressText.textContent = progress + "%";
+
+  // Color based on progress
+  if(progress <= 30) progressCircle.style.stroke = "red";
+  else if(progress <= 70) progressCircle.style.stroke = "orange";
+  else progressCircle.style.stroke = "green";
+
+  // Message with emoji matching progress
+  let message = "";
+  if(progress === 100) message = "🏆 Excellent! Task fully achieved!";
+  else if(progress >= 71) message = "🎯 Very good, almost complete!";
+  else if(progress >= 31) message = "👍 Good, but keep improving.";
+  else message = "💪 Needs improvement, put more effort.";
+  
+  progressReport.textContent = message;
+}
+</script>
+
+</body>
+</html>
